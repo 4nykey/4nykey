@@ -68,13 +68,14 @@ src_configure() {
 		-DBUILD_SENSITIVE_TESTING=$(usex test)
 		-DBUILD_PLUGINS=yes
 		-DBUILD_ALSA=$(usex alsa)
+		-DFETCH_PROJECTM=no
 		-DBUILD_TRANSLATIONS=$(usex nls)
 		-DBUILD_CCACHE=no
 		-DBUILD_PCH=$(usex pch)
 		-DBUILD_WERROR=no
 		-DBUILD_ASAN=$(usex sanitize)
-		-DINSTALL_FHS=ON
-		-DINSTALL_HEADERS=ON
+		-DINSTALL_FHS=yes
+		-DINSTALL_HEADERS=yes
 		$(cmake_use_find_package archive LibArchive)
 		$(cmake_use_find_package gme LIBGME)
 		$(cmake_use_find_package openmpt OpenMpt)
