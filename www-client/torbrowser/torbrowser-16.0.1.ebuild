@@ -3,7 +3,7 @@
 
 EAPI=8
 
-FIREFOX_PATCHSET="firefox-153esr-patches-04.tar.xz"
+FIREFOX_PATCHSET="firefox-153esr-patches-05.tar.xz"
 
 LLVM_COMPAT=( 22 23 )
 
@@ -21,7 +21,7 @@ VIRTUALX_REQUIRED="manual"
 WASI_SDK_VER=34.0
 WASI_SDK_LLVM_VER=23
 
-inherit check-reqs desktop flag-o-matic gnome2-utils linux-info llvm-r1 multiprocessing \
+inherit check-reqs desktop flag-o-matic gnome2-utils linux-info llvm-r2 multiprocessing \
 	optfeature pax-utils python-any-r1 readme.gentoo-r1 rust toolchain-funcs virtualx xdg
 
 PATCH_URIS=(
@@ -33,12 +33,12 @@ MY_PV="$(ver_cut 1-2)"
 if [[ -z ${PV%%*_alpha*} ]]; then
 	MY_PV2="a$(ver_cut 4)"
 elif [[ -n $(ver_cut 3) ]]; then
-	MY_PV+=".$(ver_cut 3)"
+	MY_PV2=".$(ver_cut 3)"
 	KEYWORDS="~amd64"
 fi
-MY_P="153.6.0esr-${MY_PV}-1-build3"
+MY_P="153.7.0esr-${MY_PV}-1-build2"
 MY_P="firefox-tor-browser-${MY_P}"
-MY_NOS="13.6.37.1984"
+MY_NOS="13.6.38.1984"
 MY_NOS="noscript-${MY_NOS}.xpi"
 
 DESCRIPTION="The Tor Browser"
@@ -361,7 +361,7 @@ pkg_setup() {
 		fi
 
 		check-reqs_pkg_setup
-		llvm-r1_pkg_setup
+		llvm-r2_pkg_setup
 		rust_pkg_setup
 		python-any-r1_pkg_setup
 
