@@ -32,23 +32,34 @@ inherit python-single-r1 cmake flag-o-matic
 DESCRIPTION="Open source multimedia framework for television broadcasting"
 HOMEPAGE="https://www.mltframework.org/"
 
-LICENSE="GPL-3"
-SLOT="0/7"
-IUSE="debug ffmpeg frei0r gtk jack libsamplerate opencv opengl python qt6
-rtaudio rubberband sdl sox test vdpau vidstab vorbis xine xml"
-IUSE+=" doc glaxnimate sdl1"
+LICENSE="LGPL-2.1 gpl? ( GPL-2 GPL-3 )"
+SLOT="0/$(ver_cut 1)"
 
-REQUIRED_USE="python? ( ${PYTHON_REQUIRED_USE} )"
+IUSE="debug ffmpeg frei0r +gpl gtk jack ladspa libplacebo libsamplerate lv2 opencv openfx
+opengl python qt6 rtaudio rnnoise rubberband sdl sox test vdpau vidstab vorbis xine xml"
+IUSE+=" doc glaxnimate sdl1"
 REQUIRED_USE+="
 	glaxnimate? ( qt6 )
 "
+REQUIRED_USE="
+	ladspa? ( gpl jack )
+	libsamplerate? ( gpl )
+	lv2? ( gpl ladspa )
+	openfx? ( gpl )
+	python? ( ${PYTHON_REQUIRED_USE} )
+	qt6? ( gpl )
+	rubberband? ( gpl )
+	vidstab? ( gpl )
+	xine? ( gpl )
+"
 
+RESTRICT="!test? ( test )"
 RESTRICT+=" primaryuri"
 
 # rtaudio will use OSS on non linux OSes
 # Qt already needs FFTW/PLUS so let's just always have it on to ensure
 # MLT is useful: bug #603168.
-DEPEND="
+RDEPEND="
 	>=media-libs/libebur128-1.2.6:=
 	sci-libs/fftw:3.0=
 	ffmpeg? ( media-video/ffmpeg:0=[vdpau?] )
@@ -59,13 +70,15 @@ DEPEND="
 		x11-libs/gdk-pixbuf:2
 		x11-libs/pango
 	)
-	jack? (
+	jack? ( virtual/jack )
+	ladspa? (
 		dev-libs/glib:2
 		>=dev-libs/libxml2-2.5:=
 		media-libs/ladspa-sdk
-		virtual/jack
 	)
+	libplacebo? ( >=media-libs/libplacebo-5.229:= )
 	libsamplerate? ( >=media-libs/libsamplerate-0.1.2 )
+	lv2? ( media-libs/lilv:= )
 	opencv? (
 		>=media-libs/opencv-4.5.1:=[contrib]
 		|| (
@@ -73,13 +86,13 @@ DEPEND="
 			media-libs/opencv[gstreamer]
 		)
 	)
+	openfx? ( dev-libs/glib:2 )
 	opengl? (
 		media-libs/libglvnd
 		media-video/movit
 	)
 	python? ( ${PYTHON_DEPS} )
 	qt6? (
-		dev-qt/qt5compat:6
 		dev-qt/qtbase:6[gui,network,opengl,widgets,xml]
 		dev-qt/qtsvg:6
 		media-libs/libexif
@@ -89,6 +102,7 @@ DEPEND="
 		>=media-libs/rtaudio-4.1.2:=
 		kernel_linux? ( media-libs/alsa-lib )
 	)
+	rnnoise? ( media-libs/rnnoise:= )
 	rubberband? ( media-libs/rubberband:= )
 	sdl? (
 		media-libs/libsdl2[X,opengl,video]
@@ -109,7 +123,9 @@ DEPEND="
 #	php? ( dev-lang/php )
 #	ruby? ( ${RUBY_DEPS} )
 #	tcl? ( dev-lang/tcl:0= )
-RDEPEND="${DEPEND}"
+DEPEND="${RDEPEND}
+	test? ( dev-qt/qtbase:6 )
+"
 BDEPEND="
 	virtual/pkgconfig
 	python? ( >=dev-lang/swig-2.0 )
@@ -126,7 +142,12 @@ PATCHES+=(
 	"${FILESDIR}"/tests.diff
 )
 
+pkg_pretend() {
+	[[ ${MERGE_TYPE} != binary ]] && use openfx && tc-check-openmp
+}
+
 pkg_setup() {
+	[[ ${MERGE_TYPE} != binary ]] && use openfx && tc-check-openmp
 	use python && python-single-r1_pkg_setup
 }
 
@@ -154,39 +175,44 @@ src_configure() {
 	local mycmakeargs=(
 		-DCMAKE_SKIP_RPATH=ON
 
-		-DGPL=ON
-		-DGPL3=ON
+		-DGPL=$(usex gpl)
+		-DGPL3=$(usex gpl) # currently only enables GPL-3 code for the Qt Module
 		-DBUILD_TESTING=$(usex test)
 		-DCLANG_FORMAT=OFF
-		-DBUILD_TESTS_WITH_QT6=ON
+		-DBUILD_TESTS_WITH_QT6=ON # The tests use qttest, this switch decides whether qt5 or qt6 is used.
 
 		-DMOD_AVFORMAT=$(usex ffmpeg)
+		-DUSE_AVDEVICE=$(usex ffmpeg)
 		#-DMOD_DECKLINK=
 		-DMOD_FREI0R=$(usex frei0r)
 		-DMOD_GDK=$(usex gtk)
 		-DMOD_GLAXNIMATE_QT6=$(usex glaxnimate $(usex qt6))
 		-DMOD_JACKRACK=$(usex jack)
-		-DUSE_LV2=OFF	# TODO
-		-DUSE_VST2=OFF	# TODO
+		-DUSE_LADSPA=$(usex ladspa) # GPL
+		-DUSE_LV2=$(usex lv2) # GPL
+		-DUSE_VST2=$(usex ladspa) # GPL
 		-DMOD_KDENLIVE=ON
 		-DMOD_MOVIT=$(usex opengl)
 		#-DMOD_NDI=
-		#-DMOD_NORMALIZE=
+		#-DMOD_NORMALIZE= # GPL
 		#-DMOD_OLDFILM=
 		-DMOD_OPENCV=$(usex opencv)
-		# -DMOD_OPENFX=
+		-DMOD_OPENFX=$(usex openfx) # GPL
+		-DMOD_PLACEBO=$(usex libplacebo)
 		-DMOD_PLUS=ON
 		#-DMOD_PLUSGPL=
-		-DMOD_QT6=$(usex qt6)
-		-DMOD_RESAMPLE=$(usex libsamplerate)
+		-DMOD_QT6=$(usex qt6) # GPL
+		-DMOD_RESAMPLE=$(usex libsamplerate) # GPL
 		-DMOD_RTAUDIO=$(usex rtaudio)
-		-DMOD_RUBBERBAND=$(usex rubberband)
+		-DMOD_RUBBERBAND=$(usex rubberband) # GPL
+		-DMOD_RNNOISE=$(usex rnnoise)
+		-DMOD_SDL1=$(usex sdl1)
 		-DMOD_SDL2=$(usex sdl)
 		-DMOD_SOX=$(usex sox)
 		-DMOD_SPATIALAUDIO=OFF # TODO: package libspatialaudio
-		-DMOD_VIDSTAB=$(usex vidstab)
+		-DMOD_VIDSTAB=$(usex vidstab) # GPL
 		-DMOD_VORBIS=$(usex vorbis)
-		-DMOD_XINE=$(usex xine)
+		-DMOD_XINE=$(usex xine) # GPL
 		-DMOD_XML=$(usex xml)
 	)
 
@@ -202,6 +228,28 @@ src_configure() {
 	fi
 
 	cmake_src_configure
+}
+
+src_test() {
+	# see setenv in upstream repository
+	local -x MLT_REPOSITORY="${BUILD_DIR}/out/lib/mlt"
+	local -x MLT_DATA="${BUILD_DIR}/out/share/mlt"
+	local -x MLT_PROFILES_PATH="${BUILD_DIR}/out/share/mlt/profiles"
+	local -x MLT_PRESETS_PATH="${BUILD_DIR}/out/share/mlt/presets"
+	local -x LD_LIBRARY_PATH="${BUILD_DIR}/out/lib:${LD_LIBRARY_PATH}"
+	local -x PATH="${BUILD_DIR}/out/bin:${PATH}"
+
+	local -x QT_QPA_PLATFORM=offscreen
+
+	local CMAKE_SKIP_TESTS=()
+	use !xml && CMAKE_SKIP_TESTS+=( QtTest:xml )
+
+	# Get locales used in test_properties (see p.set_lcnumeric), bug #980672
+	if ! elocale_gen en_US.UTF-8 de_DE.UTF-8; then
+		CMAKE_SKIP_TESTS+=( QtTest:properties )
+	fi
+
+	cmake_src_test
 }
 
 src_install() {
