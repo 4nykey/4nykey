@@ -68,7 +68,7 @@ RDEPEND="
 	media-libs/vamp-plugin-sdk
 	media-libs/rubberband:=
 	sys-apps/util-linux
-	websockets? ( net-libs/libwebsockets )
+	websockets? ( net-libs/libwebsockets:= )
 	dbus? ( sys-apps/dbus )
 "
 DEPEND="
