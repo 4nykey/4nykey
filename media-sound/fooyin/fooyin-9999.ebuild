@@ -24,7 +24,10 @@ HOMEPAGE="https://www.fooyin.org"
 
 LICENSE="GPL-3"
 SLOT="0"
-IUSE="alsa archive gme loudness nls openmpt pipewire pch projectm sanitize sdl sndfile soundtouch soxr test"
+IUSE="
+	alsa archive cdda flac gme jack loudness mpg123 nls openmpt opus pipewire
+	pch projectm pulseaudio sanitize sdl sndfile soundtouch soxr test vorbis
+"
 REQUIRED_USE="
 	|| ( alsa pipewire sdl )
 "
@@ -39,16 +42,23 @@ RDEPEND="
 	media-libs/taglib:=
 	media-video/ffmpeg:=
 	alsa? ( media-libs/alsa-lib )
+	cdda? ( dev-libs/libcdio-paranoia:= )
 	archive? ( app-arch/libarchive:= )
+	flac? ( media-libs/flac:= )
 	gme? ( media-libs/game-music-emu )
+	jack? ( virtual/jack )
 	loudness? ( media-libs/libebur128:= )
+	mpg123? ( media-sound/mpg123-base )
 	openmpt? ( media-libs/libopenmpt )
+	opus? ( media-libs/opusfile )
 	pipewire? ( media-video/pipewire:= )
 	projectm? ( media-libs/libprojectm:4 )
+	pulseaudio? ( media-libs/libpulse )
 	sdl? ( media-libs/libsdl2 )
 	sndfile? ( media-libs/libsndfile )
 	soundtouch? ( media-libs/libsoundtouch:= )
 	soxr? ( media-libs/soxr )
+	vorbis? ( media-libs/libvorbis )
 "
 DEPEND="${RDEPEND}"
 BDEPEND="
@@ -77,14 +87,21 @@ src_configure() {
 		-DINSTALL_FHS=yes
 		-DINSTALL_HEADERS=yes
 		$(cmake_use_find_package archive LibArchive)
+		$(cmake_use_find_package cdda Cdio)
+		$(cmake_use_find_package flac FLAC)
 		$(cmake_use_find_package gme LIBGME)
+		$(cmake_use_find_package jack Jack)
+		$(cmake_use_find_package mpg123 Mpg123)
 		$(cmake_use_find_package openmpt OpenMpt)
+		$(cmake_use_find_package opus OpusFile)
 		$(cmake_use_find_package pipewire PipeWire)
+		$(cmake_use_find_package pulseaudio PulseAudio)
 		$(cmake_use_find_package loudness Ebur128)
 		$(cmake_use_find_package sdl SDL2)
 		$(cmake_use_find_package sndfile SndFile)
 		$(cmake_use_find_package soundtouch SoundTouch)
 		$(cmake_use_find_package soxr SoXR)
+		$(cmake_use_find_package vorbis Vorbis)
 	)
 	cmake_src_configure
 }
