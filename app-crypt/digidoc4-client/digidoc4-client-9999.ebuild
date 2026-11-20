@@ -6,7 +6,7 @@ EAPI=8
 MY_PN="DigiDoc4-Client"
 # CMakeLists.txt: TSL_URL
 # common/CMakeLists.txt: CONFIG_URL
-MY_EL=260721
+MY_EL=261102
 SRC_URI="
 	https://ec.europa.eu/tools/lotl/eu-lotl.xml -> eu-lotl_${MY_EL}.xml
 	https://sr.riik.ee/tsl/estonian-tsl.xml -> estonian-tsl_${MY_EL}.xml
