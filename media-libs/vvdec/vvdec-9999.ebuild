@@ -274,7 +274,7 @@ else
 	"
 	KEYWORDS="~amd64"
 	S="${WORKDIR}/${PN}-${MY_PV#v}"
-	SLOT="0/$(ver_cut 1-2)"
+	SLOT="0/3"
 fi
 
 DESCRIPTION="Fraunhofer Versatile Video (H.266/VVC) Decoder"
