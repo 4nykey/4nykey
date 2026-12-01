@@ -36,9 +36,9 @@ elif [[ -n $(ver_cut 3) ]]; then
 	MY_PV2=".$(ver_cut 3)"
 	KEYWORDS="~amd64"
 fi
-MY_P="153.7.0esr-${MY_PV}-1-build2"
+MY_P="153.8.0esr-${MY_PV}-1-build2"
 MY_P="firefox-tor-browser-${MY_P}"
-MY_NOS="13.6.38.1984"
+MY_NOS="13.6.39.1984"
 MY_NOS="noscript-${MY_NOS}.xpi"
 
 DESCRIPTION="The Tor Browser"
