@@ -13,13 +13,13 @@ else
 	MY_PV="79b64d7"
 	[[ -n ${PV%%*_p*} ]] && MY_PV="v${PV}"
 	SRC_URI="
-		mirror://githubcl/MatthiasValvekens/${PN}/tar.gz/${MY_PV} -> ${P}.tar.gz
+		https://github.com/MatthiasValvekens/${PN}/releases/download/${MY_PV}/pyhanko-${PV}.tar.gz
 	"
 	RESTRICT="primaryuri"
 	KEYWORDS="~amd64"
-	S="${WORKDIR}/${PN}-${MY_PV#v}"
+	S="${WORKDIR}/pyhanko-${MY_PV#v}"
 fi
-RESTRICT+=" test"
+#RESTRICT+=" test"
 
 DESCRIPTION="A Python library to sign and stamp PDF files"
 HOMEPAGE="https://pyhanko.readthedocs.io"
@@ -51,5 +51,10 @@ DEPEND="
 "
 RDEPEND="
 	${DEPEND}
+"
+BDEPEND="
+	test? (
+		dev-python/requests-mock[${PYTHON_USEDEP}]
+	)
 "
 distutils_enable_tests pytest

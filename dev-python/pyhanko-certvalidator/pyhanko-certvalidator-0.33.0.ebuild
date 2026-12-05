@@ -5,27 +5,14 @@ EAPI=8
 
 PYTHON_COMPAT=( python3_{12..14} )
 DISTUTILS_USE_PEP517=setuptools
-inherit distutils-r1
-MY_PN="${PN#*-}"
-if [[ -z ${PV%%*9999} ]]; then
-	inherit git-r3
-	EGIT_REPO_URI="https://github.com/MatthiasValvekens/${MY_PN}.git"
-else
-	MY_PV="59495d4"
-	[[ -n ${PV%%*_p*} ]] && MY_PV="v${PV}"
-	SRC_URI="
-		mirror://githubcl/MatthiasValvekens/${MY_PN}/tar.gz/${MY_PV} -> ${P}.tar.gz
-	"
-	RESTRICT="primaryuri"
-	KEYWORDS="~amd64"
-	S="${WORKDIR}/${MY_PN}-${MY_PV#v}"
-fi
+inherit distutils-r1 pypi
 
 DESCRIPTION="Python library for validating X.509 certificates and paths"
 HOMEPAGE="https://github.com/MatthiasValvekens/certvalidator"
 
 LICENSE="MIT"
 SLOT="0"
+KEYWORDS="~amd64"
 
 DEPEND="
 	dev-python/asn1crypto[${PYTHON_USEDEP}]
@@ -44,13 +31,4 @@ BDEPEND="
 		dev-python/pytest-asyncio[${PYTHON_USEDEP}]
 	)
 "
-EPYTEST_DESELECT=(
-	tests/test_crl_client.py::test_fetch_crl_aiohttp
-	tests/test_crl_client.py::test_fetch_requests
-	tests/test_ocsp_client.py::test_fetch_ocsp_aiohttp
-	tests/test_ocsp_client.py::test_fetch_ocsp_requests
-	tests/test_registry.py::test_basic_certificate_validator_tls_aia
-	tests/test_validate.py::test_ed25519
-	tests/test_validate.py::test_ed448
-)
 distutils_enable_tests pytest
