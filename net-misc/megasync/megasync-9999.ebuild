@@ -9,7 +9,7 @@ if [[ -z ${PV%%*9999} ]]; then
 	EGIT_REPO_URI="https://github.com/meganz/${MY_PN}.git"
 	EGIT_SUBMODULES=( -src/MEGASync/mega )
 else
-	MY_PV="650c9a2"
+	MY_PV="05f663c"
 	SRC_URI="
 		mirror://githubcl/meganz/${MY_PN}/tar.gz/${MY_PV}
 		-> ${P}.tar.gz
@@ -30,13 +30,11 @@ SLOT="0"
 IUSE="breakpad dolphin ffmpeg mediainfo nautilus nemo test thunar"
 
 RDEPEND="
-	>=net-misc/meganz-sdk-10.19:=[ffmpeg?,libuv,mediainfo?,qt5,sqlite]
-	dev-qt/qtsvg:5
-	dev-qt/qtx11extras:5
-	dev-qt/qtdbus:5
-	dev-qt/qtconcurrent:5
-	dev-qt/qtnetwork:5
-	dev-qt/qtdeclarative:5[widgets]
+	>=net-misc/meganz-sdk-10.23:=[ffmpeg?,libuv,mediainfo?,qt6,sqlite]
+	dev-qt/qtbase:6[concurrent,dbus,network,xml]
+	dev-qt/qtdeclarative:6[widgets]
+	dev-qt/qtsvg:6
+	dev-qt/qtscxml:6
 	nautilus? ( gnome-base/nautilus )
 	breakpad? ( dev-util/breakpad )
 	dolphin? ( kde-apps/dolphin )
@@ -47,7 +45,7 @@ DEPEND="
 	${RDEPEND}
 "
 BDEPEND="
-	dev-qt/linguist-tools:5
+	dev-qt/qttools:6[linguist]
 "
 PATCHES=(
 	"${FILESDIR}"/cmake.diff

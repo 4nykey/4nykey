@@ -25,7 +25,7 @@ DESCRIPTION="MEGA C++ SDK"
 HOMEPAGE="https://github.com/meganz/sdk"
 
 LICENSE="BSD-2"
-IUSE="debug examples ffmpeg freeimage fuse inotify libuv mediainfo qt5 raw readline +sqlite test"
+IUSE="debug examples ffmpeg freeimage fuse inotify libuv mediainfo qt6 raw readline +sqlite test"
 REQUIRED_USE="
 	examples? ( readline sqlite )
 "
@@ -43,9 +43,7 @@ RDEPEND="
 	dev-libs/libutf8proc
 	dev-libs/zxcvbn-c
 	sqlite? ( dev-db/sqlite:3 )
-	examples? (
-		sys-libs/readline:0
-	)
+	examples? ( sys-libs/readline:0 )
 	fuse? ( sys-fs/fuse:0 )
 	freeimage? ( media-libs/freeimage )
 	libuv? ( dev-libs/libuv )
@@ -54,7 +52,7 @@ RDEPEND="
 	ffmpeg? ( media-video/ffmpeg )
 	raw? ( media-libs/libraw )
 	readline? ( sys-libs/readline )
-	qt5? ( dev-qt/qtcore:5= )
+	qt6? ( dev-qt/qtbase:6= )
 "
 DEPEND="
 	${RDEPEND}
@@ -73,8 +71,8 @@ src_configure() {
 		-DENABLE_SDKLIB_EXAMPLES=$(usex examples)
 		-DENABLE_SDKLIB_TESTS=$(usex test)
 		-DENABLE_SDKLIB_WERROR=no
-		-DENABLE_QT_BINDINGS=$(usex qt5)
-		-DHAVE_LIBRAW=$(usex qt5 $(usex raw))
+		-DENABLE_QT_BINDINGS=$(usex qt6)
+		-DHAVE_LIBRAW=$(usex qt6 $(usex raw))
 		-DENABLE_MEDIA_FILE_METADATA=$(usex mediainfo)
 		-DUSE_FREEIMAGE=$(usex freeimage)
 		-DENABLE_ISOLATED_GFX=no
