@@ -3,7 +3,7 @@
 
 EAPI=8
 
-FIREFOX_PATCHSET="firefox-153esr-patches-05.tar.xz"
+FIREFOX_PATCHSET="firefox-156-patches-02.tar.xz"
 
 LLVM_COMPAT=( 22 23 )
 
@@ -33,12 +33,12 @@ MY_PV="$(ver_cut 1-2)"
 if [[ -z ${PV%%*_alpha*} ]]; then
 	MY_PV2="a$(ver_cut 4)"
 elif [[ -n $(ver_cut 3) ]]; then
-	MY_PV2=".$(ver_cut 3)"
+	MY_PV2=".$(ver_cut 3)esr"
 	KEYWORDS="~amd64"
 fi
-MY_P="153.8.0esr-${MY_PV}-1-build2"
+MY_P="156.0${MY_PV2}-${MY_PV}-2-build2"
 MY_P="firefox-tor-browser-${MY_P}"
-MY_NOS="13.6.39.1984"
+MY_NOS="13.6.38.91001984"
 MY_NOS="noscript-${MY_NOS}.xpi"
 
 DESCRIPTION="The Tor Browser"
@@ -108,7 +108,7 @@ COMMON_DEPEND="
 	>=app-accessibility/at-spi2-core-2.46.0:2
 	dev-libs/glib:2
 	dev-libs/libffi:=
-	>=dev-libs/nss-3.125
+	>=dev-libs/nss-3.128
 	>=dev-libs/nspr-4.39
 	media-libs/alsa-lib
 	media-libs/fontconfig
@@ -136,7 +136,7 @@ COMMON_DEPEND="
 	selinux? ( sec-policy/selinux-mozilla )
 	sndio? ( >=media-sound/sndio-1.8.0-r1 )
 	system-av1? (
-		>=media-libs/dav1d-1.5.3:=
+		>=media-libs/dav1d-1.5.4:=
 		>=media-libs/libaom-3.12.1:=
 	)
 	system-harfbuzz? (
@@ -597,7 +597,6 @@ src_configure() {
 		--enable-official-branding \
 		--enable-packed-relative-relocs \
 		--enable-release \
-		--enable-system-policies \
 		--host="${CBUILD:-${CHOST}}" \
 		--libdir="${EPREFIX}/usr/$(get_libdir)" \
 		--prefix="${EPREFIX}/usr" \
@@ -651,6 +650,7 @@ src_configure() {
 
 	mozconfig_use_enable dbus
 	mozconfig_use_enable libproxy
+	mozconfig_use_enable jumbo-build unified-build
 
 	use eme-free && mozconfig_add_options_ac '+eme-free' --disable-eme
 
@@ -672,8 +672,6 @@ src_configure() {
 	mozconfig_add_options_ac '--enable-audio-backends' --enable-audio-backends="${myaudiobackends::-1}"
 
 	mozconfig_use_enable wifi necko-wifi
-
-	! use jumbo-build && mozconfig_add_options_ac '--disable-unified-build' --disable-unified-build
 
 	if use X && use wayland ; then
 		mozconfig_add_options_ac '+x11+wayland' --enable-default-toolkit=cairo-gtk3-x11-wayland
@@ -831,6 +829,7 @@ src_configure() {
 	mozconfig_add_options_ac 'torbrowser' --with-branding=browser/branding/official
 	mozconfig_add_options_ac 'torbrowser' --disable-webrtc
 	mozconfig_add_options_ac 'torbrowser' --enable-sandbox
+	mozconfig_add_options_ac 'torbrowser' --without-relative-data-dir
 
 	# Use system's Python environment
 	export PIP_NETWORK_INSTALL_RESTRICTED_VIRTUALENVS=mach
@@ -972,7 +971,6 @@ src_install() {
 	# Install policy (currently only used to disable application updates)
 	insinto "${MOZILLA_FIVE_HOME}/distribution"
 	newins "${FILESDIR}"/distribution.ini distribution.ini
-	newins "${FILESDIR}"/disable-auto-update.policy.json policies.json
 
 	# Install system-wide preferences
 	local PREFS_DIR="${MOZILLA_FIVE_HOME}/browser/defaults/preferences"
@@ -1001,11 +999,6 @@ src_install() {
 			pref("gfx.x11-egl.force-enabled", true);
 			EOF
 		fi
-
-		# Install the vaapitest binary on supported arches (122.0 supports all platforms, bmo#1865969)
-		exeinto "${MOZILLA_FIVE_HOME}"
-		doexe "${BUILD_DIR}"/dist/bin/vaapitest
-		doexe "${BUILD_DIR}"/dist/bin/vulkantest
 	fi
 
 	# Force the graphite pref if USE=system-harfbuzz is enabled, since the pref cannot disable it
